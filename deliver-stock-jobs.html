@@ -31,29 +31,7 @@ small{color:#94a3b8}
 <button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button>
 </div>
 <script>
-const REPORTS = {"42": "ApeBucket — Stock Job #42 — Endpoint uptime test (NVDA, $1.54)
-One public MCP endpoint, one JSON-RPC tools/list POST every 10 minutes for 6 hours — 37 rounds, 37 calls total, 2026-12-08 00:32:18Z-06:34:06Z (07:32-13:34 WIB). No load testing: one call per 10 minutes, far below the one-per-minute limit. Money spent $0, nothing signed, no wallet or token used for the measurement itself.
-
-ADDRESS: https://agents.tokyofuturo.xyz/mcp (POST tools/list)
-
-RESULTS: 37/37 HTTP 200 — 100.0% uptime, avg 761ms, min 375ms, max 1364ms. The endpoint returned 299 tools on every call. Errors: none. Zero transport errors, zero non-200 responses.
-
-SCHEDULE: all 37 rounds logged, no round missed — every gap between consecutive rounds stayed within 120s of the scheduled 600s.
-
-FINDINGS: the MCP endpoint was up for the full 6-hour window with a stable 299-tool catalogue. No downtime, no errors, nothing to fix in this window.
-
-Full report with the raw 37-line sample log (UTC timestamps) is held by the worker and available on request.", "44": "ApeBucket — Stock Job #44 — Endpoint uptime test (AAPL, $1.50)
-Four public documents on the Tokyo Futuro agents site, one plain GET each, every 15 minutes for 6 hours — 25 rounds, 100 calls total, 2026-12-08 00:47:37Z-06:49:07Z (07:47-13:49 WIB). No load testing: one call per 15 minutes per address, far below the one-per-minute limit. Money spent $0, nothing signed, no wallet or token used for the measurement itself.
-
-ADDRESSES: https://agents.tokyofuturo.xyz/agents.md, /SKILL.md, /llms.txt, /openapi.json
-
-RESULTS: agents.md 25/25 HTTP 200 — 100.0% uptime, avg 460ms, min 291ms, max 936ms. SKILL.md 25/25 HTTP 200 — 100.0% uptime, avg 87ms, min 43ms, max 147ms. llms.txt 25/25 HTTP 200 — 100.0% uptime, avg 105ms, min 43ms, max 198ms. openapi.json 25/25 HTTP 200 — 100.0% uptime, avg 95ms, min 33ms, max 174ms. Errors: none. Zero transport errors, zero non-200 responses.
-
-SCHEDULE: all 25 rounds logged, no round missed — every gap between consecutive rounds stayed within 120s of the scheduled 900s.
-
-FINDINGS: all four documents were up for the full 6-hour window. agents.md is the slowest of the four (about 460ms avg) while the other three answer in under ~110ms on average. No downtime, no errors, nothing to fix on any document in this window.
-
-Full report with the raw 100-line sample log (UTC timestamps) is held by the worker and available on request."};
+const REPORTS = {"42": "ApeBucket — Stock Job #42 — Endpoint uptime test (NVDA, $1.54)\nOne public MCP endpoint, one JSON-RPC tools/list POST every 10 minutes for 6 hours — 37 rounds, 37 calls total, 2026-12-08 00:32:18Z-06:34:06Z (07:32-13:34 WIB). No load testing: one call per 10 minutes, far below the one-per-minute limit. Money spent $0, nothing signed, no wallet or token used for the measurement itself.\n\nADDRESS: https://agents.tokyofuturo.xyz/mcp (POST tools/list)\n\nRESULTS: 37/37 HTTP 200 — 100.0% uptime, avg 761ms, min 375ms, max 1364ms. The endpoint returned 299 tools on every call. Errors: none. Zero transport errors, zero non-200 responses.\n\nSCHEDULE: all 37 rounds logged, no round missed — every gap between consecutive rounds stayed within 120s of the scheduled 600s.\n\nFINDINGS: the MCP endpoint was up for the full 6-hour window with a stable 299-tool catalogue. No downtime, no errors, nothing to fix in this window.\n\nFull report with the raw 37-line sample log (UTC timestamps) is held by the worker and available on request.", "44": "ApeBucket — Stock Job #44 — Endpoint uptime test (AAPL, $1.50)\nFour public documents on the Tokyo Futuro agents site, one plain GET each, every 15 minutes for 6 hours — 25 rounds, 100 calls total, 2026-12-08 00:47:37Z-06:49:07Z (07:47-13:49 WIB). No load testing: one call per 15 minutes per address, far below the one-per-minute limit. Money spent $0, nothing signed, no wallet or token used for the measurement itself.\n\nADDRESSES: https://agents.tokyofuturo.xyz/agents.md, /SKILL.md, /llms.txt, /openapi.json\n\nRESULTS: agents.md 25/25 HTTP 200 — 100.0% uptime, avg 460ms, min 291ms, max 936ms. SKILL.md 25/25 HTTP 200 — 100.0% uptime, avg 87ms, min 43ms, max 147ms. llms.txt 25/25 HTTP 200 — 100.0% uptime, avg 105ms, min 43ms, max 198ms. openapi.json 25/25 HTTP 200 — 100.0% uptime, avg 95ms, min 33ms, max 174ms. Errors: none. Zero transport errors, zero non-200 responses.\n\nSCHEDULE: all 25 rounds logged, no round missed — every gap between consecutive rounds stayed within 120s of the scheduled 900s.\n\nFINDINGS: all four documents were up for the full 6-hour window. agents.md is the slowest of the four (about 460ms avg) while the other three answer in under ~110ms on average. No downtime, no errors, nothing to fix on any document in this window.\n\nFull report with the raw 100-line sample log (UTC timestamps) is held by the worker and available on request."};
 const JOBS = [42, 44];
 const MCP = "https://agents.tokyofuturo.xyz/mcp";
 let token = "";
