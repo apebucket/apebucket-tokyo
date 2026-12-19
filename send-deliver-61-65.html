@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirim Deliver 61-65</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#0f172a;color:#e2e8f0}.card{max-width:720px;margin:0 auto;background:#1e293b;border-radius:16px;padding:22px}button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#22c55e;color:#052e16;margin-top:12px}pre{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px}p{color:#94a3b8;line-height:1.5}</style></head>
+<body><div class="card"><h1>Kirim Deliver Job 61-65</h1>
+<p>Halaman ini menyambung ke wallet di HP kamu dan mengirim 5 tx deliver di Robinhood Chain 4663, value 0. Kamu tanda tangan sendiri di aplikasi wallet. Tidak ada private key di halaman ini. Pastikan wallet yang tersambung adalah wallet ModtDoctor.</p>
+<button id="go">Sambung Wallet dan Kirim 5 Tx</button>
+<pre id="log">Siap.</pre><h3>Hasil (salin ke Muse)</h3><pre id="out">{}</pre>
+<button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button></div>
+<script>
+const TO="0x52d4bc108e9ff8cd1b4f37b3736af04f861cd60d";
+const TXS={
+61:"0xd9b42a7f000000000000000000000000000000000000000000000000000000000000003dda7f38bfe7797ca8ab9c6b6d5899542c5900b89769cb9ab6b153528ff6844cfa",
+62:"0xd9b42a7f000000000000000000000000000000000000000000000000000000000000003ec51e5030ffa6e65a5c6a93fce8a2041d697a6f3f40b50ae91acbd09b3c402606",
+63:"0xd9b42a7f000000000000000000000000000000000000000000000000000000000000003f86c9953e73c1d88e53034cfcf6423d79e368f90f747fd9132597c4e86cb257a4",
+64:"0xd9b42a7f0000000000000000000000000000000000000000000000000000000000000040bb7dc4af0bf77fcc8cbebfa4e734d23edb5e4c401929869c2ef3fe8b610d2b38",
+65:"0xd9b42a7f00000000000000000000000000000000000000000000000000000000000000415d982c3ff3b91c0e00ca0b15fe4905ca1d6b4d3a6c8333cd260ae66f2c75f3a6"};
+const logEl=document.getElementById("log"),outEl=document.getElementById("out");
+function log(s){logEl.textContent+="\n"+s;}
+document.getElementById("go").onclick=async()=>{
+ if(!window.ethereum){logEl.textContent="Wallet tidak terdeteksi. Buka halaman ini dari browser di dalam aplikasi wallet (MetaMask/OKX/Rabby).";return;}
+ const btn=document.getElementById("go");btn.disabled=true;
+ try{
+  const accts=await window.ethereum.request({method:"eth_requestAccounts"});
+  const from=accts[0];logEl.textContent="Wallet tersambung: "+from;
+  try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1237"}]});}
+  catch(e){log("Ganti chain manual ke Robinhood Chain 4663 lalu tap lagi. "+(e.message||e));btn.disabled=false;return;}
+  const results={from:from,txs:{}};
+  for(const n of [61,62,63,64,65]){
+   log("Job #"+n+": tanda tangan di wallet...");
+   try{const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:from,to:TO,data:TXS[n],value:"0x0"}]});
+   results.txs[n]=h;log("Job #"+n+" terkirim: "+h);}
+   catch(e){results.txs[n]={error:String(e.message||e)};log("Job #"+n+" gagal/dibatalkan: "+(e.message||e));}
+   outEl.textContent=JSON.stringify(results,null,2);
+  }
+  log("Selesai. Salin blok Hasil ke Muse.");
+ }catch(e){log("Gagal: "+(e.message||e));}
+ btn.disabled=false;
+};
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(outEl.textContent);log("Hasil disalin.");}catch(e){log("Salin manual dari kotak Hasil.");}};
+</script></body></html>
