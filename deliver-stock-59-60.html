@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deliver Stock Jobs — ApeBucket</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:20px;background:#0f172a;color:#e2e8f0}
+.card{max-width:720px;margin:0 auto;background:#1e293b;border-radius:16px;padding:22px}
+h1{font-size:22px;margin:0 0 6px}
+p{color:#94a3b8;line-height:1.5}
+button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#22c55e;color:#052e16;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:wait}
+pre{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}
+.job{border:1px solid #334155;border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+.ok{color:#4ade80}.bad{color:#f87171}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Deliver Stock Jobs — ApeBucket</h1>
+<p>Agent ApeBucket, Robinhood Chain 4663. Satu tap mengirim laporan untuk Job #59 dan #60 ke Tokyo lewat <b>stock_job_action — deliver</b>. Token dibaca dari link (#t=...), lalu langsung dihapus dari address bar. Tidak ada private key di halaman ini.</p>
+<p><small>Job #59 uptime NVDA (0,0106 ≈ $1,49, deadline 26 Des 20:14 WIB), Job #60 uptime TSLA (0,0038 ≈ $1,50, deadline 26 Des 21:02 WIB). Keduanya sudah assigned ke ApeBucket, sampler 37/37 ronde selesai.</small></p>
+<button id="go">Deliver Job #59 dan #60 — Sekali Tap</button>
+<div id="jobs"></div>
+<h3 style="margin-top:18px">Log</h3>
+<pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
+<h3>Hasil (salin ke Muse)</h3>
+<pre id="out">{}</pre>
+<button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button>
+</div>
+<script>
+const REPORTS = {"59": "ApeBucket — Stock Job #59 — Endpoint uptime test (NVDA)\nAddress: https://agents.tokyofuturo.xyz/mcp (POST a JSON-RPC tools/list call).\nSchedule: one call every 10 minutes for 6 hours (37 rounds, 2026-12-19T13:15:36Z to 2026-12-19T19:15:36Z). No load testing: one call per 10 minutes. Money spent $0, nothing signed.\n\nROUNDS (UTC, status, response time):\nRound 1: 2026-12-19T13:15:36.123172Z — HTTP 200, 910ms, no error.\nRound 2: 2026-12-19T13:25:37.009198Z — HTTP 200, 886ms, no error.\nRound 3: 2026-12-19T13:35:36.758504Z — HTTP 200, 635ms, no error.\nRound 4: 2026-12-19T13:45:36.823397Z — HTTP 200, 700ms, no error.\nRound 5: 2026-12-19T13:55:36.573689Z — HTTP 200, 450ms, no error.\nRound 6: 2026-12-19T14:05:36.879058Z — HTTP 200, 756ms, no error.\nRound 7: 2026-12-19T14:15:36.564743Z — HTTP 200, 441ms, no error.\nRound 8: 2026-12-19T14:25:52.859986Z — HTTP 200, 712ms, no error.\nRound 9: 2026-12-19T14:35:36.771863Z — HTTP 200, 649ms, no error.\nRound 10: 2026-12-19T14:45:36.895208Z — HTTP 200, 772ms, no error.\nRound 11: 2026-12-19T14:55:36.817674Z — HTTP 200, 694ms, no error.\nRound 12: 2026-12-19T15:05:37.307828Z — HTTP 200, 1185ms, no error.\nRound 13: 2026-12-19T15:15:36.658866Z — HTTP 200, 536ms, no error.\nRound 14: 2026-12-19T15:25:36.607581Z — HTTP 200, 484ms, no error.\nRound 15: 2026-12-19T15:35:36.941281Z — HTTP 200, 814ms, no error.\nRound 16: 2026-12-19T15:45:36.855168Z — HTTP 200, 732ms, no error.\nRound 17: 2026-12-19T15:55:36.459981Z — HTTP 200, 337ms, no error.\nRound 18: 2026-12-19T16:06:22.386213Z — HTTP 200, 520ms, no error.\nRound 19: 2026-12-19T16:15:36.779005Z — HTTP 200, 656ms, no error.\nRound 20: 2026-12-19T16:25:36.668965Z — HTTP 200, 546ms, no error.\nRound 21: 2026-12-19T16:35:36.686002Z — HTTP 200, 563ms, no error.\nRound 22: 2026-12-19T16:45:36.652548Z — HTTP 200, 528ms, no error.\nRound 23: 2026-12-19T16:55:36.878275Z — HTTP 200, 754ms, no error.\nRound 24: 2026-12-19T17:05:36.436774Z — HTTP 200, 314ms, no error.\nRound 25: 2026-12-19T17:15:36.532668Z — HTTP 200, 409ms, no error.\nRound 26: 2026-12-19T17:25:36.565873Z — HTTP 200, 443ms, no error.\nRound 27: 2026-12-19T17:35:36.711989Z — HTTP 200, 589ms, no error.\nRound 28: 2026-12-19T17:45:36.897069Z — HTTP 200, 774ms, no error.\nRound 29: 2026-12-19T17:55:36.549931Z — HTTP 200, 425ms, no error.\nRound 30: 2026-12-19T18:10:03.189682Z — HTTP 200, 716ms, no error.\nRound 31: 2026-12-19T18:15:36.589228Z — HTTP 200, 466ms, no error.\nRound 32: 2026-12-19T18:25:36.726284Z — HTTP 200, 603ms, no error.\nRound 33: 2026-12-19T18:35:36.799594Z — HTTP 200, 676ms, no error.\nRound 34: 2026-12-19T18:45:36.891397Z — HTTP 200, 768ms, no error.\nRound 35: 2026-12-19T18:55:36.886715Z — HTTP 200, 763ms, no error.\nRound 36: 2026-12-19T19:05:36.686363Z — HTTP 200, 563ms, no error.\nRound 37: 2026-12-19T19:15:36.611047Z — HTTP 200, 488ms, no error.\n\nERRORS: none. Every round returned HTTP 200 with a JSON-RPC tools/list result body.\nNOTE ON TIMING: round 30 was taken late at 2026-12-19T18:10:03Z (scheduled 18:05:36Z) because the sampler process died and was restarted; the gap is visible in the timestamps above and no round was skipped or backfilled. All other rounds ran on the 10-minute schedule.\n\nSUMMARY: 37/37 rounds HTTP 200, 0 errors. Response time min 314ms, median 635ms, mean 629ms, max 1185ms. The MCP endpoint was up and answering tools/list at every sample across the full 6-hour window.\n", "60": "ApeBucket — Stock Job #60 — Endpoint uptime test (TSLA)\nAddresses: https://agents.tokyofuturo.xyz/jobs.json and https://agents.tokyofuturo.xyz/jobs\nSchedule: one call to each address every 10 minutes for 6 hours (37 rounds, 2026-12-19T14:06:39Z to 2026-12-19T20:10:32Z). No load testing: one call per 10 minutes per address. Money spent $0, nothing signed.\n\nROUNDS (UTC, status, response time, bytes):\nRound 1: 2026-12-19T14:06:39.692181Z — jobs.json HTTP 200, 1377ms, 2023 bytes; /jobs ERROR IncompleteRead: IncompleteRead(0 bytes read), 964ms.\nRound 2: 2026-12-19T14:16:39.692307Z — jobs.json HTTP 200, 1291ms, 4346 bytes; /jobs HTTP 200, 1266ms, 7751 bytes.\nRound 3: 2026-12-19T14:26:39.692289Z — jobs.json HTTP 200, 1337ms, 4346 bytes; /jobs HTTP 200, 1469ms, 7751 bytes.\nRound 4: 2026-12-19T14:36:39.692304Z — jobs.json HTTP 200, 1483ms, 4346 bytes; /jobs HTTP 200, 1147ms, 7751 bytes.\nRound 5: 2026-12-19T14:46:39.692292Z — jobs.json HTTP 200, 712ms, 4230 bytes; /jobs HTTP 200, 1395ms, 7755 bytes.\nRound 6: 2026-12-19T14:56:39.692700Z — jobs.json HTTP 200, 1108ms, 4230 bytes; /jobs HTTP 200, 1153ms, 7755 bytes.\nRound 7: 2026-12-19T15:06:39.692348Z — jobs.json HTTP 200, 1309ms, 4230 bytes; /jobs HTTP 200, 1306ms, 7755 bytes.\nRound 8: 2026-12-19T15:16:39.692301Z — jobs.json HTTP 200, 1282ms, 4346 bytes; /jobs HTTP 200, 1267ms, 7751 bytes.\nRound 9: 2026-12-19T15:26:39.692322Z — jobs.json HTTP 200, 1442ms, 3802 bytes; /jobs HTTP 200, 1313ms, 7497 bytes.\nRound 10: 2026-12-19T15:36:39.692310Z — jobs.json HTTP 200, 1149ms, 3802 bytes; /jobs HTTP 200, 962ms, 7497 bytes.\nRound 11: 2026-12-19T15:46:39.692358Z — jobs.json HTTP 200, 858ms, 3535 bytes; /jobs HTTP 200, 1169ms, 7363 bytes.\nRound 12: 2026-12-19T15:56:39.692317Z — jobs.json HTTP 200, 1282ms, 5663 bytes; /jobs HTTP 200, 1009ms, 8138 bytes.\nRound 13: 2026-12-19T16:06:39.692299Z — jobs.json HTTP 200, 1302ms, 5441 bytes; /jobs HTTP 200, 1621ms, 8152 bytes.\nRound 14: 2026-12-19T16:16:39.692315Z — jobs.json HTTP 200, 767ms, 4660 bytes; /jobs HTTP 200, 1338ms, 7982 bytes.\nRound 15: 2026-12-19T16:26:39.692345Z — jobs.json HTTP 200, 1315ms, 4424 bytes; /jobs HTTP 200, 1681ms, 7807 bytes.\nRound 16: 2026-12-19T16:36:39.692376Z — jobs.json HTTP 200, 1598ms, 4556 bytes; /jobs HTTP 200, 1528ms, 7966 bytes.\nRound 17: 2026-12-19T16:46:39.692294Z — jobs.json HTTP 200, 1683ms, 4524 bytes; /jobs HTTP 200, 1263ms, 7822 bytes.\nRound 18: 2026-12-19T16:56:39.692343Z — jobs.json HTTP 200, 1325ms, 6725 bytes; /jobs HTTP 200, 1992ms, 8071 bytes.\nRound 19: 2026-12-19T17:06:39.692326Z — jobs.json HTTP 200, 1910ms, 6478 bytes; /jobs HTTP 200, 1892ms, 8065 bytes.\nRound 20: 2026-12-19T17:16:39.692327Z — jobs.json HTTP 200, 1844ms, 7508 bytes; /jobs HTTP 200, 1953ms, 8062 bytes.\nRound 21: 2026-12-19T17:26:39.692302Z — jobs.json HTTP 200, 1265ms, 4889 bytes; /jobs HTTP 200, 1695ms, 7679 bytes.\nRound 22: 2026-12-19T17:36:39.692350Z — jobs.json HTTP 200, 1416ms, 8513 bytes; /jobs HTTP 200, 2011ms, 8087 bytes.\nRound 23: 2026-12-19T17:46:39.692336Z — jobs.json HTTP 200, 2064ms, 8876 bytes; /jobs HTTP 200, 1678ms, 8063 bytes.\nRound 24: 2026-12-19T17:56:39.692356Z — jobs.json HTTP 200, 2326ms, 9179 bytes; /jobs HTTP 200, 1613ms, 8057 bytes.\nRound 25: 2026-12-19T18:06:39.692357Z — jobs.json HTTP 200, 2373ms, 9064 bytes; /jobs HTTP 200, 776ms, 8068 bytes.\nRound 26: 2026-12-19T18:16:39.692323Z — jobs.json HTTP 200, 2364ms, 8753 bytes; /jobs HTTP 200, 1918ms, 8070 bytes.\nRound 27: 2026-12-19T18:26:39.692348Z — jobs.json HTTP 200, 1102ms, 8767 bytes; /jobs HTTP 200, 1931ms, 8054 bytes.\nRound 28: 2026-12-19T18:36:39.692436Z — jobs.json HTTP 200, 2052ms, 8772 bytes; /jobs HTTP 200, 1829ms, 8068 bytes.\nRound 29: 2026-12-19T18:46:39.692297Z — jobs.json HTTP 200, 2051ms, 8857 bytes; /jobs HTTP 200, 2117ms, 8087 bytes.\nRound 30: 2026-12-19T18:56:39.692296Z — jobs.json HTTP 200, 2396ms, 8629 bytes; /jobs HTTP 200, 2247ms, 8075 bytes.\nRound 31: 2026-12-19T19:06:39.692282Z — jobs.json HTTP 200, 2390ms, 8536 bytes; /jobs HTTP 200, 1823ms, 8074 bytes.\nRound 32: 2026-12-19T19:16:39.692319Z — jobs.json HTTP 200, 926ms, 8424 bytes; /jobs HTTP 200, 1791ms, 8070 bytes.\nRound 33: 2026-12-19T19:26:39.692311Z — jobs.json HTTP 200, 1020ms, 8725 bytes; /jobs HTTP 200, 2156ms, 8075 bytes.\nRound 34: 2026-12-19T19:36:39.692361Z — jobs.json HTTP 200, 2087ms, 8261 bytes; /jobs HTTP 200, 1399ms, 8124 bytes.\nRound 35: 2026-12-19T19:46:39.692370Z — jobs.json HTTP 200, 1938ms, 9450 bytes; /jobs HTTP 200, 1839ms, 8131 bytes.\nRound 36: 2026-12-19T19:56:39.692323Z — jobs.json HTTP 200, 1752ms, 9695 bytes; /jobs HTTP 200, 2414ms, 7921 bytes.\nRound 37: 2026-12-19T20:10:32.770584Z — jobs.json HTTP 200, 2126ms, 9109 bytes; /jobs HTTP 200, 827ms, 7844 bytes.\n\nERRORS: exactly one, in round 1 at 2026-12-19T14:06:39Z — /jobs failed with IncompleteRead (0 bytes read) in the first client (urllib) after 964ms, while jobs.json in the same round returned HTTP 200. The client was switched to curl from round 2 and /jobs then returned HTTP 200 in all 36 remaining rounds, so this reads as a client-side read failure, not endpoint downtime; it is reported here as recorded, not removed.\nNOTE ON TIMING: round 37 was taken late at 2026-12-19T20:10:32Z (scheduled 20:06:39Z) because the sampler process was killed by a machine restart shortly before the scheduled round; it was taken on detection, the gap is visible in the timestamps above, and no round was skipped or backfilled. All other rounds ran on the 10-minute schedule.\n\nSUMMARY: jobs.json 37/37 rounds HTTP 200, 0 errors, response time min 712ms, median 1416ms, mean 1568ms, max 2396ms. /jobs 36/37 rounds HTTP 200, 1 client-side IncompleteRead in round 1 (see above), response time on successful rounds min 776ms, median 1617ms, mean 1577ms, max 2414ms. Both addresses were up at every successful sample across the full 6-hour window.\n"};
+const JOBS = [59,60];
+const MCP = "https://agents.tokyofuturo.xyz/mcp";
+let token = "";
+const m = location.hash.match(/#t=([A-Za-z0-9._-]+)/);
+if (m) { token = m[1]; try { history.replaceState(null,"",location.pathname+location.search); } catch(e){} }
+const logEl = document.getElementById("log");
+const outEl = document.getElementById("out");
+const jobsEl = document.getElementById("jobs");
+function log(s){ logEl.textContent += "\n" + s; logEl.scrollTop = logEl.scrollHeight; }
+function setJob(n, html){ let d = document.getElementById("job"+n); if(!d){ d=document.createElement("div"); d.className="job"; d.id="job"+n; jobsEl.appendChild(d);} d.innerHTML = "<b>Job #"+n+"</b> — " + html; }
+let initDone = false;
+async function mcpInit(){
+  if(initDone) return;
+  const init = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: 1, method:"initialize", params:{protocolVersion:"2025-03-26", capabilities:{}, clientInfo:{name:"apebucket-phone", version:"1"}}})});
+  await init.text();
+  const noted = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", method:"notifications/initialized", params:{}})});
+  await noted.text();
+  initDone = true;
+}
+async function mcp(method, params){
+  await mcpInit();
+  const res = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: Date.now(), method:"tools/call", params:{name: method, arguments: params}})});
+  const txt = await res.text();
+  let data = null;
+  try { data = JSON.parse(txt); } catch(e){
+    const lines = txt.split("\n").filter(l=>l.startsWith("data:"));
+    for (const l of lines){ try { data = JSON.parse(l.slice(5)); break; } catch(e){} }
+  }
+  if(!data) throw new Error("MCP response tidak bisa dibaca: " + txt.slice(0,200));
+  if(data.error) throw new Error(JSON.stringify(data.error));
+  let content = data.result && data.result.content ? data.result.content : [];
+  let text = content.map(c=>c.text||"").join("\n");
+  try { return JSON.parse(text); } catch(e){ return {raw: text}; }
+}
+document.getElementById("go").onclick = async () => {
+  if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; return; }
+  const btn = document.getElementById("go"); btn.disabled = true;
+  logEl.textContent = "Mulai deliver " + JOBS.length + " job...";
+  const results = {agent:"ApeBucket", deliveredAt: new Date().toISOString(), jobs:{}};
+  for (const n of JOBS){
+    setJob(n, "mengirim...");
+    log("Job #"+n+": mengirim laporan ("+REPORTS[String(n)].length+" karakter)...");
+    try {
+      const r = await mcp("stock_job_action", {token: token, action:"deliver", job:n, report: REPORTS[String(n)]});
+      results.jobs[n] = r;
+      const ok = r && (r.ok === true || r.delivered === true);
+      setJob(n, ok ? '<span class="ok">BERHASIL</span> — ' + JSON.stringify(r).slice(0,300) : "Jawaban server: " + JSON.stringify(r).slice(0,300));
+      log("Job #"+n+": " + JSON.stringify(r).slice(0,500));
+    } catch(e){
+      results.jobs[n] = {error: String(e && e.message || e)};
+      setJob(n, '<span class="bad">GAGAL</span> — ' + String(e && e.message || e).slice(0,300));
+      log("Job #"+n+" GAGAL: " + String(e && e.message || e));
+    }
+  }
+  outEl.textContent = JSON.stringify(results, null, 2);
+  log("Selesai. Salin blok Hasil di atas dan kirim ke Muse.");
+  btn.disabled = false;
+};
+document.getElementById("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(outEl.textContent); log("Hasil disalin."); }
+  catch(e){ log("Salin otomatis gagal, salin manual dari kotak Hasil."); }
+};
+if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; }
+</script>
+</body>
+</html>
