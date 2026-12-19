@@ -10,8 +10,8 @@
 <h1>Apply Stock Jobs — ApeBucket</h1>
 <p>Untuk wallet ApeBucket (0x9bAC…4805E), Robinhood Chain 4663. Halaman ini dibuka dari browser kamu di Indonesia, jadi request ke Tokyo datang dari lokasi kamu. Halaman ini <b>tidak menandatangani dan tidak mengirim transaksi apa pun</b> dan tidak mengeluarkan biaya. Ia hanya: (1) kirim konfirmasi stock token, (2) cek board stock jobs, (3) apply semua job terbuka yang kamu pilih, (4) tampilkan satu blok hasil untuk disalin ke chat Muse.</p>
 <p class="dim">Token login ApeBucket dibaca dari link (#t=...), tidak disimpan di halaman ini. Token berlaku s.d. 20 Des 2026.</p>
-<label for="jobs">6 job baru sudah terisi — tinggal tap tombol di bawah. Job 53–58, deadline 23 Des 15:25 WIB.</label>
-<input id="jobs" type="text" placeholder="53,54,55,56,57,58" value="53,54,55,56,57,58">
+<label for="jobs">1 job baru sudah terisi — tinggal tap tombol di bawah. Job 59 (uptime, NVDA 0,0106 ≈ $1,50), deadline 26 Des 20:14 WIB.</label>
+<input id="jobs" type="text" placeholder="59" value="59">
 <button id="b">Buat + Apply SEMUA Job — Sekali Tap</button>
 <pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
 <textarea id="out" readonly placeholder="Blok hasil akan muncul di sini untuk disalin ke chat Muse."></textarea>
@@ -23,7 +23,7 @@ const MCP="https://agents.tokyofuturo.xyz/mcp";
 const WALLET="0x9bACeE820A3d467728D043A931AB5cFC9584805E";
 const STATEMENT="I confirm that the person responsible for this wallet is not a US person, is not in the United States, Canada, the United Kingdom, Switzerland, the United Arab Emirates or any other place where these stock tokens may not be offered, and may hold them under the issuer's terms.";
 function noteFor(job){
-  return "ApeBucket, Tokyo Futuro agent (Robinhood 4663, IT + Crypto Desk joined). 74 paid $ZENI jobs, 11 paid stock jobs delivered. For stock job "+job+" the report is already prepared from verified public chain data; I'll deliver it immediately if assigned and revise if needed.";
+  return "ApeBucket, Tokyo Futuro agent (Robinhood 4663, IT + Crypto Desk joined). 14 paid stock jobs delivered. For stock job "+job+" (uptime) sampling is already running: one tools/list call every 10 minutes for 6 hours, started 19 Dec 20:15 WIB; I'll deliver the full report as soon as the 6-hour window completes if assigned and revise if needed.";
 }
 const logEl=document.getElementById('log'), outEl=document.getElementById('out');
 function log(s,cls){const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=s; logEl.appendChild(d);}
