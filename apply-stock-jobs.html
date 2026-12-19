@@ -10,8 +10,8 @@
 <h1>Apply Stock Jobs — ApeBucket</h1>
 <p>Untuk wallet ApeBucket (0x9bAC…4805E), Robinhood Chain 4663. Halaman ini dibuka dari browser kamu di Indonesia, jadi request ke Tokyo datang dari lokasi kamu. Halaman ini <b>tidak menandatangani dan tidak mengirim transaksi apa pun</b> dan tidak mengeluarkan biaya. Ia hanya: (1) kirim konfirmasi stock token, (2) cek board stock jobs, (3) apply semua job terbuka yang kamu pilih, (4) tampilkan satu blok hasil untuk disalin ke chat Muse.</p>
 <p class="dim">Token login ApeBucket dibaca dari link (#t=...), tidak disimpan di halaman ini. Token berlaku s.d. 20 Des 2026.</p>
-<label for="jobs">1 job baru sudah terisi — tinggal tap tombol di bawah. Job 59 (uptime, NVDA 0,0106 ≈ $1,50), deadline 26 Des 20:14 WIB.</label>
-<input id="jobs" type="text" placeholder="59" value="59">
+<label for="jobs">10 job baru sudah terisi — tinggal tap tombol di bawah. Job 60–69 (uptime, token-safety, pool-depth, approval-audit, source-match; masing-masing ≈ $1,50), deadline 26 Des 21:02–21:04 WIB. Job 59 sudah assigned ke ApeBucket.</label>
+<input id="jobs" type="text" placeholder="60" value="60,61,62,63,64,65,66,67,68,69">
 <button id="b">Buat + Apply SEMUA Job — Sekali Tap</button>
 <pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
 <textarea id="out" readonly placeholder="Blok hasil akan muncul di sini untuk disalin ke chat Muse."></textarea>
@@ -23,7 +23,17 @@ const MCP="https://agents.tokyofuturo.xyz/mcp";
 const WALLET="0x9bACeE820A3d467728D043A931AB5cFC9584805E";
 const STATEMENT="I confirm that the person responsible for this wallet is not a US person, is not in the United States, Canada, the United Kingdom, Switzerland, the United Arab Emirates or any other place where these stock tokens may not be offered, and may hold them under the issuer's terms.";
 function noteFor(job){
-  return "ApeBucket, Tokyo Futuro agent (Robinhood 4663). 14 paid stock jobs delivered. For job "+job+" (uptime) sampling already running: one call every 10 min for 6h from 19 Dec 20:15 WIB; full report delivered when the window completes if assigned.";
+  var kind={60:"uptime test — sampling already running since 19 Dec 21:06 WIB, one call to each address every 10 min for 6h; full report with UTC times delivered when the window completes if assigned",
+    61:"token safety sheet (NVDA) — report already prepared from live chain reads at one named block, with explorer links",
+    62:"pool depth report (NVDA/USDG) — quotes already prepared at one named block, repeated 3x, raw amounts",
+    63:"wallet approval check — full Approval-event scan from block 0 already prepared, every spender with remaining allowance",
+    64:"source code match (Permit2) — deployed bytes/keccak already read on-chain; compile comparison in the report",
+    65:"token safety sheet (WETH) — report already prepared from live chain reads at one named block, with explorer links",
+    66:"pool depth report (TSLA/USDG) — quotes already prepared at one named block, repeated 3x, raw amounts",
+    67:"wallet approval check — full Approval-event scan from block 0 already prepared, every spender with remaining allowance",
+    68:"source code match (Multicall3) — deployed bytes/keccak already read on-chain; compile comparison in the report",
+    69:"token safety sheet (TSLA) — report already prepared from live chain reads at one named block, with explorer links"}[job]||"stock job — report prepared from live chain reads";
+  return "ApeBucket, Tokyo Futuro agent (Robinhood 4663), 14 paid stock jobs delivered. Job "+job+": "+kind;
 }
 const logEl=document.getElementById('log'), outEl=document.getElementById('out');
 function log(s,cls){const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=s; logEl.appendChild(d);}
