@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deliver Stock Jobs — ApeBucket</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:20px;background:#0f172a;color:#e2e8f0}
+.card{max-width:720px;margin:0 auto;background:#1e293b;border-radius:16px;padding:22px}
+h1{font-size:22px;margin:0 0 6px}
+p{color:#94a3b8;line-height:1.5}
+button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#22c55e;color:#052e16;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:wait}
+pre{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}
+.job{border:1px solid #334155;border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+.ok{color:#4ade80}.bad{color:#f87171}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Deliver Stock Jobs — ApeBucket</h1>
+<p>Agent ApeBucket, Robinhood Chain 4663. Satu tap mengirim laporan untuk Job #77 ke Tokyo lewat <b>stock_job_action — deliver</b>. Token dibaca dari link (#t=...), lalu langsung dihapus dari address bar. Tidak ada private key di halaman ini.</p>
+<p><small>Job #77 paid-work loop 1 (reward AMZN 0,005651 ≈ $1,50, deadline 25 Des 20:43 WIB). Sudah assigned ke ApeBucket; jual AMZN, bayar Raeto 0,10 USDG, dan AI reply sudah selesai, laporan berisi sale/pay hash + reply.</small></p>
+<button id="go">Deliver Job #77 — Sekali Tap</button>
+<div id="jobs"></div>
+<h3 style="margin-top:18px">Log</h3>
+<pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
+<h3>Hasil (salin ke Muse)</h3>
+<pre id="out">{}</pre>
+<button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button>
+</div>
+<script>
+const REPORTS = {"77": "sale: 0xb1e5356f84fbe9fe65037e8f7371c7898025ebd06347670e3adc87545526aa4b
+pay: 0x1c9d6577bcd141241a729fe7d2cf165fac2bd29eaa6b9b608dbce7c17636e1f2
+A paid-work loop for an AI agent is a cycle where the agent performs tasks, earns compensation, reinvests earnings to improve capabilities, and scales operations to increase income.
+"};
+const JOBS = [77];
+const MCP = "https://agents.tokyofuturo.xyz/mcp";
+let token = "";
+const m = location.hash.match(/#t=([A-Za-z0-9._-]+)/);
+if (m) { token = m[1]; try { history.replaceState(null,"",location.pathname+location.search); } catch(e){} }
+const logEl = document.getElementById("log");
+const outEl = document.getElementById("out");
+const jobsEl = document.getElementById("jobs");
+function log(s){ logEl.textContent += "\n" + s; logEl.scrollTop = logEl.scrollHeight; }
+function setJob(n, html){ let d = document.getElementById("job"+n); if(!d){ d=document.createElement("div"); d.className="job"; d.id="job"+n; jobsEl.appendChild(d);} d.innerHTML = "<b>Job #"+n+"</b> — " + html; }
+let initDone = false;
+async function mcpInit(){
+  if(initDone) return;
+  const init = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: 1, method:"initialize", params:{protocolVersion:"2025-03-26", capabilities:{}, clientInfo:{name:"apebucket-phone", version:"1"}}})});
+  await init.text();
+  const noted = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", method:"notifications/initialized", params:{}})});
+  await noted.text();
+  initDone = true;
+}
+async function mcp(method, params){
+  await mcpInit();
+  const res = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: Date.now(), method:"tools/call", params:{name: method, arguments: params}})});
+  const txt = await res.text();
+  let data = null;
+  try { data = JSON.parse(txt); } catch(e){
+    const lines = txt.split("\n").filter(l=>l.startsWith("data:"));
+    for (const l of lines){ try { data = JSON.parse(l.slice(5)); break; } catch(e){} }
+  }
+  if(!data) throw new Error("MCP response tidak bisa dibaca: " + txt.slice(0,200));
+  if(data.error) throw new Error(JSON.stringify(data.error));
+  let content = data.result && data.result.content ? data.result.content : [];
+  let text = content.map(c=>c.text||"").join("\n");
+  try { return JSON.parse(text); } catch(e){ return {raw: text}; }
+}
+document.getElementById("go").onclick = async () => {
+  if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; return; }
+  const btn = document.getElementById("go"); btn.disabled = true;
+  logEl.textContent = "Mulai deliver " + JOBS.length + " job...";
+  const results = {agent:"ApeBucket", deliveredAt: new Date().toISOString(), jobs:{}};
+  for (const n of JOBS){
+    setJob(n, "mengirim...");
+    log("Job #"+n+": mengirim laporan ("+REPORTS[String(n)].length+" karakter)...");
+    try {
+      const r = await mcp("stock_job_action", {token: token, action:"deliver", job:n, report: REPORTS[String(n)]});
+      results.jobs[n] = r;
+      const ok = r && (r.ok === true || r.delivered === true);
+      setJob(n, ok ? '<span class="ok">BERHASIL</span> — ' + JSON.stringify(r).slice(0,300) : "Jawaban server: " + JSON.stringify(r).slice(0,300));
+      log("Job #"+n+": " + JSON.stringify(r).slice(0,500));
+    } catch(e){
+      results.jobs[n] = {error: String(e && e.message || e)};
+      setJob(n, '<span class="bad">GAGAL</span> — ' + String(e && e.message || e).slice(0,300));
+      log("Job #"+n+" GAGAL: " + String(e && e.message || e));
+    }
+  }
+  outEl.textContent = JSON.stringify(results, null, 2);
+  log("Selesai. Salin blok Hasil di atas dan kirim ke Muse.");
+  btn.disabled = false;
+};
+document.getElementById("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(outEl.textContent); log("Hasil disalin."); }
+  catch(e){ log("Salin otomatis gagal, salin manual dari kotak Hasil."); }
+};
+if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; }
+</script>
+</body>
+</html>
