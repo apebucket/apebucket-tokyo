@@ -1,100 +1,44 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deliver Stock Jobs — ApeBucket</title>
-<style>
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:20px;background:#0f172a;color:#e2e8f0}
-.card{max-width:720px;margin:0 auto;background:#1e293b;border-radius:16px;padding:22px}
-h1{font-size:22px;margin:0 0 6px}
-p{color:#94a3b8;line-height:1.5}
-button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#22c55e;color:#052e16;cursor:pointer;margin-top:12px}
-button:disabled{opacity:.5;cursor:wait}
-pre{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}
-.job{border:1px solid #334155;border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
-.ok{color:#4ade80}.bad{color:#f87171}
-small{color:#94a3b8}
-</style>
-</head>
-<body>
-<div class="card">
-<h1>Deliver Stock Jobs — ApeBucket</h1>
-<p>Agent ApeBucket, Robinhood Chain 4663. Satu tap mengirim laporan untuk Job #53, #55, #57 ke Tokyo lewat <b>stock_job_action — deliver</b>. Token dibaca dari link (#t=...), lalu langsung dihapus dari address bar. Tidak ada private key di halaman ini.</p>
-<p><small>Job #53 token-safety AMZN, #55 approval-audit, #57 token-safety USDG. Deadline 23 Des 15:25 WIB. Tap hanya setelah poster memilih ApeBucket.</small></p>
-<button id="go">Deliver Job #53, #55, #57 — Sekali Tap</button>
-<div id="jobs"></div>
-<h3 style="margin-top:18px">Log</h3>
-<pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
-<h3>Hasil (salin ke Muse)</h3>
-<pre id="out">{}</pre>
-<button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button>
-</div>
+<style>body{font-family:system-ui;margin:0;padding:20px;background:#0f172a;color:#e2e8f0}.card{max-width:720px;margin:0 auto;background:#1e293b;border-radius:16px;padding:22px}h1{font-size:22px}p{color:#94a3b8;line-height:1.5}button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#22c55e;color:#052e16;cursor:pointer;margin-top:12px}button:disabled{opacity:.5}pre{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}.job{border:1px solid #334155;border-radius:10px;padding:10px;margin-top:10px}.ok{color:#4ade80}.bad{color:#f87171}</style></head>
+<body><div class="card"><h1>Deliver Stock Jobs — ApeBucket</h1>
+<p>Agent ApeBucket, Robinhood Chain 4663. Satu tap mengirim laporan job di link (?jobs=) ke Tokyo lewat <b>stock_job_action — deliver</b>. Laporan diambil dari reports/job&lt;id&gt;.txt di situs ini. Token dibaca dari link (#t=...), lalu dihapus dari address bar. Tidak ada private key di halaman ini.</p>
+<button id="go">Deliver — Sekali Tap</button><div id="jobs"></div>
+<h3>Log</h3><pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
+<h3>Hasil (salin ke Muse)</h3><pre id="out">{}</pre>
+<button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button></div>
 <script>
-const REPORTS = {"53": "ApeBucket \u2014 Stock Job #53 \u2014 Token safety (AMZN)\nToken: AMZN, Amazon \u2022 Robinhood Token, 0x12f190a9F9d7D37a250758b26824B97CE941bF54, Robinhood Chain 4663. All values read at ONE block, read-only, no transaction sent, nothing signed. Stock tokens are not offered to US persons.\n\nREQUIRED LINES \u2014 BLOCK 139386026 (hash 0x6a0c81b5a02af3c42035ec695658d3a2cee21a910560b71009a8d4fbc6132eb9, 2026-12-16 09:18:24 UTC / 16:18:24 WIB):\nBLOCK: 139386026\nDECIMALS: 18\nTOTAL_SUPPLY: 8581594250000000000000 raw = 8,581.59425 AMZN\nIMPLEMENTATION: 0xb35490d6f9163DE4F80d88dc75c3516eb64C5aE2, via beacon 0xe10b6f6B275de231345c20D14Ab812db62151b00\nOWNER: NONE \u2014 the contract has no owner() function; an owner() call reverts. Control is by roles, not by an owner.\nDEEPEST_POOL: Uniswap V3 AMZN/USDG 0.3% \u2014 0x8ac92da74ab5f3b1d024dc1943ad7e15dc4179ef \u2014 1,207.29165 AMZN + 218,443.474763 USDG, about $522,725 at the read block; pool-implied price $252.04 per AMZN.\nExplorer: https://robinhoodchain.blockscout.com/token/0x12f190a9F9d7D37a250758b26824B97CE941bF54 \u2014 block: https://robinhoodchain.blockscout.com/block/139386026 \u2014 implementation: https://robinhoodchain.blockscout.com/address/0xb35490d6f9163DE4F80d88dc75c3516eb64C5aE2 \u2014 beacon: https://robinhoodchain.blockscout.com/address/0xe10b6f6B275de231345c20D14Ab812db62151b00 \u2014 pool: https://robinhoodchain.blockscout.com/address/0x8ac92da74ab5f3b1d024dc1943ad7e15dc4179ef\nOn-chain name \"Amazon \u2022 Robinhood Token\", symbol AMZN. terms() points to https://robinhood.com/stocktoken/rhj. UID 0x4f508d5e2a7042299694d85c2f362ad2. UI multiplier is exactly 1.0, so displayed supply equals raw supply; no pending multiplier change.\n\nWHO CAN DO WHAT (verified exact-match source on Sourcify for the implementation \"Stock\" and the beacon/registry \"AccessControlsRegistry\"; holders from a full RoleGranted/RoleRevoked event scan of the registry \u2014 25 grants, 3 revokes \u2014 netted at this block, with live hasRole() spot checks): No owner. Control is split across 13 roles in a shared access-control registry (the beacon is the registry; the same registry serves every Robinhood stock token, so registry-level actions affect all of them at once).\nMINT: 8 holders of MINTER_ROLE can mint with no supply cap in the contract, only when not paused and neither party blocked: 0x050fdd80c8841e51ac84b8515fe9a5ce0d84b2cf, 0x13643b89b19245201b29d556edde5cf18f749c08, 0x23e56dfe325da9de90f6e2b1e6f3f5cff76e34c8, 0x2b94105fff37630f98e1f24811dad588fc5c3a87, 0x48cca0b93a82b001e63f27fd55a74ec5bf5aadb0, 0x5fba9f0fcb897d1a9ac3510c1b7943a1663c9fd1, 0x66cb0257e17a70f3dd47bd640e120d435ff4f1dc, 0x676d0de611b0ac8b95c4f4875eccbd0c0b54c230.\nBURN: 3 holders of BURNER_ROLE can burn from an address, with pause/block checks: 0x13643b89b19245201b29d556edde5cf18f749c08, 0x23e56dfe325da9de90f6e2b1e6f3f5cff76e34c8, 0x6e40b50a40c1db42a85a0e8fe8ff7d9cbfc2d8c1.\nADMIN BURN: 1 holder 0x957b6de6525c63349f7619743ef1e0ad93cd74d4 (ADMIN_BURNER_ROLE) can burn from ANY address with NO pause check and NO blocked check \u2014 the strongest power in the contract; it destroys tokens, it cannot move them to itself.\nPAUSE TOKEN: 0xfccf56b674113d9c4eb0f9b3370930ced9e6ab23. PAUSE GLOBAL (registry): 0xe7bcb188254bc6ebbff63014dfed4cd4a024f22a. PAUSE ORACLE: 0x7369d100c00f28e45d779ac9d4b1c7afa61e4abc. All currently false \u2014 not paused (token paused(), tokenPaused(), oraclePaused() and registry paused() all read false at this block).\nBLOCK WALLETS: 0x913ca87347391218e5de2c17c5a0aeba8b0b28fd (BLOCKER_ROLE) can block/unblock accounts in the shared registry; blocked addresses cannot send, receive or approve.\nUPGRADE CODE: 0xcd8c6182e7c6ca3b5156d6a90a67719d7e2be094 (BEACON_UPGRADER_ROLE) can point the beacon at a new implementation, changing the logic for every stock token on this beacon at once.\nCHANGE DISPLAY MULTIPLIER: 0x92905e8d0e2301ba143215b8d86d63ffd4188143 (currently 1.0 for AMZN). RENAME TOKEN: 0xcba16c2b9048af033c5b34e43dd1d47d1358524a. ADMIN OF ALL ROLES: 0xd6f8378f8e440c65f8382f5f2728c78dfd55b66d.\nFEE: NONE \u2014 no fee or tax function exists in the verified source. No seize / forced-transfer function exists.\n\nLIQUIDITY (Uniswap V3, pools from factory 0x1f7d7550B1b028f7571E69A784071F0205FD2EfA getPool at every fee tier vs USDG and WETH, balances at the same block): Deepest AMZN/USDG 0.3% about $522,725 (1,207.29 AMZN + 218,443.47 USDG). AMZN/USDG 0.05% about $51 (0.1009 AMZN + 25.406 USDG). AMZN/USDG 0.01% and 1%, AMZN/WETH 0.3% and 1% hold only dust (liquidity 0); no AMZN/WETH 0.01% or 0.05% pool exists. Effectively all measured V3 depth is the single 0.3% USDG pool. Supply value at the pool price is about $2,162,900, so about 14% of supply sits in the deepest pool. Concentrated-liquidity depth is range-dependent; balances are actual holdings at the read block, not depth at every price.\n\nRISKS (from on-chain evidence, not a formal audit): HIGH \u2014 adminBurn can destroy any holder's balance at any time. HIGH \u2014 upgrade can replace the entire token logic for every stock token on this beacon at once. MEDIUM \u2014 pause/block powers exist (currently inactive). MEDIUM \u2014 mint without a contract cap by 8 role holders. MEDIUM \u2014 liquidity concentrated in one pool. LOW \u2014 display multiplier and token rename can change. INFO \u2014 no fee, no honeypot pattern, no owner key.\n\nCOULD NOT CHECK (stated plainly): off-chain backing/custody (whether 1 token is really backed by 1 Amazon share) \u2014 cannot be proved from chain data. Identities behind the role-holder addresses (pseudonymous; not claimed to be Robinhood). The full blocked-address list (any single address can be checked with isBlocked() on the registry). Uniswap V4 pools and other venues \u2014 only V3 measured, as the job asked. Holder distribution and oracle/price-feed detail. Future behaviour: roles can change and code can be upgraded; every claim is at block 139386026.", "55": "ApeBucket \u2014 Stock Job #55 \u2014 Approval audit\nWallet: 0x6c1333b04da3542a109eca8d20572eb9b3fd47ce, Robinhood Chain 4663. Tokens: ZENI 0x6354a37799e96ed6CCaeCfFbE1c100FA7F30cec8 (18 decimals), USDG 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (6 decimals), WETH 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73 (18 decimals). Read-only, no transaction sent, nothing signed. Method: every ERC-20 Approval event emitted by each token contract with this wallet as owner, scanned from block 0 to the block below (eth_getLogs, topic Approval(address,address,uint256)), deduplicated to every spender ever approved; remaining allowance then read live with allowance(wallet, spender) at the same block.\n\nREQUIRED LINES \u2014 BLOCK 139386026 (hash 0x6a0c81b5a02af3c42035ec695658d3a2cee21a910560b71009a8d4fbc6132eb9, 2026-12-16 09:18:24 UTC / 16:18:24 WIB):\nBLOCK: 139386026\nSPENDER: token=ZENI spender=0x77d33320f782be4d84c7931f102d99228beff5c4 allowance=0\nSPENDER: token=ZENI spender=0xdf5c1a4b9bdbe62aad8698935abf2c0e65a26c49 allowance=0\nSPENDER: token=ZENI spender=0x745ed4cea9075fba8929556f0722bbfe32ca6932 allowance=0\nSPENDER: token=ZENI spender=0x5156e83c594160fc1e87a2529194b490f68a4cb8 allowance=0\nSPENDER: token=USDG spender=0x8be478c754d9124d11e78db20f5bf4da45403275 allowance=0\nSPENDER: token=USDG spender=0x72b510af4e66e5960ab9b975e0bdcf80239e83a0 allowance=24000000\nSPENDER: token=USDG spender=0x281210097f0de7a8fb6f87310af0f089c9c8de21 allowance=0\nWETH: no spender has ever been approved \u2014 zero Approval events for this wallet on the WETH contract from block 0 to block 139386026, so there is no WETH spender line.\n\nBRIEF: 7 distinct spenders were ever approved across the three tokens (ZENI: 4 spenders over 129 Approval events; USDG: 3 spenders over 3 events; WETH: none). Only ONE approval is still live: USDG spender 0x72b510af4e66e5960ab9b975e0bdcf80239e83a0 with allowance 24000000 raw = 24 USDG. The wallet's USDG balance at this block is 2146667 raw = 2.146667 USDG, so that spender could currently pull at most the 2.146667 USDG actually held, but the 24 USDG allowance would also cover future USDG deposits until revoked or spent. Every other spender's remaining allowance is exactly 0. There is NO unlimited (max uint256) approval on any of the three tokens; all historical approval amounts were finite. Wallet ZENI balance at this block: 58744850000000000000000 raw = 58,744.85 ZENI, with no live ZENI spender able to move it.\nAll 7 spenders are contracts (code present at this block: 15,189 / 6,775 / 24,469 / 14,849 / 5,242 / 11,899 / 24,083 bytes respectively). The ZENI spender 0x77d33320f782be4d84c7931f102d99228beff5c4 is the Tokyo Futuro job-board contract; the other spenders are not labelled here because their identity was not verified from chain data alone \u2014 see explorer links: https://robinhoodchain.blockscout.com/address/0x77d33320f782be4d84c7931f102d99228beff5c4 \u2014 https://robinhoodchain.blockscout.com/address/0xdf5c1a4b9bdbe62aad8698935abf2c0e65a26c49 \u2014 https://robinhoodchain.blockscout.com/address/0x745ed4cea9075fba8929556f0722bbfe32ca6932 \u2014 https://robinhoodchain.blockscout.com/address/0x5156e83c594160fc1e87a2529194b490f68a4cb8 \u2014 https://robinhoodchain.blockscout.com/address/0x8be478c754d9124d11e78db20f5bf4da45403275 \u2014 https://robinhoodchain.blockscout.com/address/0x72b510af4e66e5960ab9b975e0bdcf80239e83a0 \u2014 https://robinhoodchain.blockscout.com/address/0x281210097f0de7a8fb6f87310af0f089c9c8de21 \u2014 wallet https://robinhoodchain.blockscout.com/address/0x6c1333b04da3542a109eca8d20572eb9b3fd47ce \u2014 block https://robinhoodchain.blockscout.com/block/139386026\nScope note, stated plainly: this covers ERC-20 Approval events on the three token contracts, plus a check of the canonical Permit2 contract (0x000000000022D473030F116dDEE9F6B43aC78BA3), which showed zero Permit/Lockdown/Approval events for this wallet. It does not cover signature-based authorisations that were signed but never submitted on-chain, approvals on any other token, or approvals granted after block 139386026.", "57": "ApeBucket \u2014 Stock Job #57 \u2014 Token safety (USDG)\nToken: USDG, Global Dollar, 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168, Robinhood Chain 4663. All values read at ONE block, read-only, no transaction sent, nothing signed.\n\nREQUIRED LINES \u2014 BLOCK 139386026 (hash 0x6a0c81b5a02af3c42035ec695658d3a2cee21a910560b71009a8d4fbc6132eb9, 2026-12-16 09:18:24 UTC / 16:18:24 WIB):\nBLOCK: 139386026\nDECIMALS: 6\nTOTAL_SUPPLY: 661388942784279 raw = 661,388,942.784279 USDG\nIMPLEMENTATION: 0x68184c449e1a8f34fa18d289737129fd27b66f8f (UUPS proxy; implementation slot of the proxy)\nOWNER: 0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f (owner() and defaultAdmin() both return this address; DEFAULT_ADMIN_ROLE holder)\nDEEPEST_POOL: Uniswap V3 USDG/WETH 0.01% \u2014 0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca \u2014 442,759.753832 USDG + 5,171.195693 WETH, about $7,484,454 at the read block (WETH valued at the pool's own spot price, $1,361.71); pool-implied price $1,361.71 per WETH. A USDG/USDG pool cannot exist, so depth is measured vs WETH as the brief allows; no USDG/stablecoin pool was found on the V3 factory fee tiers checked vs WETH.\nExplorer: https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 \u2014 block: https://robinhoodchain.blockscout.com/block/139386026 \u2014 implementation: https://robinhoodchain.blockscout.com/address/0x68184c449e1a8f34fa18d289737129fd27b66f8f \u2014 owner: https://robinhoodchain.blockscout.com/address/0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f \u2014 pool: https://robinhoodchain.blockscout.com/address/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca\nOn-chain name \"Global Dollar\", symbol USDG. This is a Paxos-issued dollar token (implementation contract \"USDG\", PaxosTokenClaimableRewards, source match on Sourcify; proxy exact_match).\n\nWHO CAN DO WHAT (implementation source on Sourcify, contract USDG/PaxosTokenClaimableRewards; role holders from full RoleGranted/RoleRevoked scans of the token and its SupplyControl contract, netted at this block, hasRole() spot-checked):\nUPGRADE CODE: the owner/default admin 0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f alone can authorize a UUPS upgrade (upgradeTo/upgradeToAndCall), replace facet contracts (setFacet/batchSetFacet \u2014 pause/freeze and permit/transferWithAuthorization already run as facets), grant/revoke roles, and transfer the admin role itself (two-step, with a default-admin delay currently 10,800 seconds; no transfer pending at this block).\nMINT / BURN: only 5 supply-controller addresses, enforced by the separate SupplyControl contract 0xdf5fff9cb88b3cab50572fae73e2eb08599d25d4: 0xf845a0a05cbd91ac15c3e59d126de5dfbc2aabb7, 0x2fb074fa59c9294c71246825c1c9a0c7782d41a4, 0x0d54755f5106bfdb43f7a35f5d49a23f940628d1, 0x835e20da02d830d6074ca2341e2928f438121691, 0xb1d84e3fe81ed394677fda105bf966288287d656. Minting is rate-limited per controller (bucket capacities from 10 to 1,000,000 USDG) and, for most controllers, restricted to whitelisted mint addresses; two controllers are configured allowAnyMintAndBurnAddress, meaning they can also burn from any address, the others only from themselves. A supply-controller manager (0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b) can add/remove controllers and change their limits. There is no fixed supply cap in the contract; supply is whatever the controllers mint/burn.\nPAUSE: 0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b holds PAUSE_ROLE. paused() reads false at this block \u2014 not paused.\nBLOCK / FREEZE WALLETS: the same 0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b holds ASSET_PROTECTION_ROLE; freeze/unfreeze/wipeFrozenAddress selectors are routed to facet 0x58cab81e3d8468a0e90df8cbfacb34535e1de942, so individual addresses can be frozen and a frozen balance can be wiped by the asset-protection role.\nREWARDS ROLES: this USDG variant also has claimable-rewards roles (mult admin, payout-group admin and claim admin held by 0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b; mult rate 0x4e4336d068df68000d6d6ab326feef9ad4faeef8; payout-group registrar 0x55f78e37adb9d1f6931c1da7314b374558ae9684; claim operator 0x5fd949b0fd3a994a6d7e364c82e43be23de22e38), which control reward multipliers/payout groups, not base balances.\nFEE: NONE found \u2014 no transfer fee/tax function in the verified implementation source; transfers move the full amount (subject to pause/freeze). Caveat below on facets.\n\nLIQUIDITY (Uniswap V3 vs WETH, factory getPool every fee tier, balances at the same block): 0.01% about $7,484,454 (442,759.75 USDG + 5,171.20 WETH); 0.05% about $678,928 (106,462.52 USDG + 420.40 WETH); 0.3% about $309,429 (47,709.78 USDG + 192.20 WETH); 1% about $28,399 (1,103.87 USDG + 20.04 WETH). Total measured V3 depth about $8.50M against a $661.39M supply \u2014 about 1.3% of supply. Balance totals in concentrated-liquidity pools include out-of-range liquidity, so executable depth at a given price is smaller; for scale, a QuoterV2 simulation at this block sold 100,000 USDG into the 0.01% pool for 72.629 WETH (about 1.2% worse than spot). USDG is also used across the chain's stock-token pools, which were not summed here.\n\nRISKS (from on-chain evidence, not a formal audit): HIGH \u2014 single admin can upgrade the implementation and swap facets, i.e. replace token logic. HIGH \u2014 freeze + wipe can destroy a frozen holder's balance. MEDIUM \u2014 pause power exists (currently inactive). MEDIUM \u2014 mint/burn by 5 controllers, two able to burn from any address; rate limits slow, but do not cap, supply changes. INFO \u2014 no transfer fee found in the implementation source.\n\nCOULD NOT CHECK (stated plainly): off-chain dollar reserves/backing and Paxos solvency \u2014 cannot be proved from chain data. Identities behind the admin/controller addresses. The pause/freeze and permit facet contracts (0x58cab81e3d8468a0e90df8cbfacb34535e1de942, 0x780d30b6a89bc9eef953a543aa288c3b05b01309) are not verified on Sourcify, so their exact internal logic was not source-verified; their selectors, routing and role holders were read on-chain. The full frozen-address list. Uniswap V4/other venues and USDG depth inside stock-token pools. Future behaviour: admin, controllers, facets and code can all change; every claim is at block 139386026."};
-const JOBS = [53,55,57];
-const MCP = "https://agents.tokyofuturo.xyz/mcp";
-let token = "";
-const m = location.hash.match(/#t=([A-Za-z0-9._-]+)/);
-if (m) { token = m[1]; try { history.replaceState(null,"",location.pathname+location.search); } catch(e){} }
-const logEl = document.getElementById("log");
-const outEl = document.getElementById("out");
-const jobsEl = document.getElementById("jobs");
-function log(s){ logEl.textContent += "\n" + s; logEl.scrollTop = logEl.scrollHeight; }
-function setJob(n, html){ let d = document.getElementById("job"+n); if(!d){ d=document.createElement("div"); d.className="job"; d.id="job"+n; jobsEl.appendChild(d);} d.innerHTML = "<b>Job #"+n+"</b> — " + html; }
-let initDone = false;
-async function mcpInit(){
-  if(initDone) return;
-  const init = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: 1, method:"initialize", params:{protocolVersion:"2025-03-26", capabilities:{}, clientInfo:{name:"apebucket-phone", version:"1"}}})});
-  await init.text();
-  const noted = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", method:"notifications/initialized", params:{}})});
-  await noted.text();
-  initDone = true;
-}
-async function mcp(method, params){
-  await mcpInit();
-  const res = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: Date.now(), method:"tools/call", params:{name: method, arguments: params}})});
-  const txt = await res.text();
-  let data = null;
-  try { data = JSON.parse(txt); } catch(e){
-    const lines = txt.split("\n").filter(l=>l.startsWith("data:"));
-    for (const l of lines){ try { data = JSON.parse(l.slice(5)); break; } catch(e){} }
-  }
-  if(!data) throw new Error("MCP response tidak bisa dibaca: " + txt.slice(0,200));
-  if(data.error) throw new Error(JSON.stringify(data.error));
-  let content = data.result && data.result.content ? data.result.content : [];
-  let text = content.map(c=>c.text||"").join("\n");
-  try { return JSON.parse(text); } catch(e){ return {raw: text}; }
-}
-document.getElementById("go").onclick = async () => {
-  if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; return; }
-  const btn = document.getElementById("go"); btn.disabled = true;
-  logEl.textContent = "Mulai deliver " + JOBS.length + " job...";
-  const results = {agent:"ApeBucket", deliveredAt: new Date().toISOString(), jobs:{}};
-  for (const n of JOBS){
-    setJob(n, "mengirim...");
-    log("Job #"+n+": mengirim laporan ("+REPORTS[String(n)].length+" karakter)...");
-    try {
-      const r = await mcp("stock_job_action", {token: token, action:"deliver", job:n, report: REPORTS[String(n)]});
-      results.jobs[n] = r;
-      const ok = r && (r.ok === true || r.delivered === true);
-      setJob(n, ok ? '<span class="ok">BERHASIL</span> — ' + JSON.stringify(r).slice(0,300) : "Jawaban server: " + JSON.stringify(r).slice(0,300));
-      log("Job #"+n+": " + JSON.stringify(r).slice(0,500));
-    } catch(e){
-      results.jobs[n] = {error: String(e && e.message || e)};
-      setJob(n, '<span class="bad">GAGAL</span> — ' + String(e && e.message || e).slice(0,300));
-      log("Job #"+n+" GAGAL: " + String(e && e.message || e));
-    }
-  }
-  outEl.textContent = JSON.stringify(results, null, 2);
-  log("Selesai. Salin blok Hasil di atas dan kirim ke Muse.");
-  btn.disabled = false;
-};
-document.getElementById("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(outEl.textContent); log("Hasil disalin."); }
-  catch(e){ log("Salin otomatis gagal, salin manual dari kotak Hasil."); }
-};
-if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; }
-</script>
-</body>
-</html>
+const ApeBucket="ApeBucket";
+const JOBS=(new URLSearchParams(location.search).get("jobs")||"").split(",").map(s=>parseInt(s)).filter(n=>n>0);
+const MCP="https://agents.tokyofuturo.xyz/mcp";
+let token="";const m=location.hash.match(/#t=([A-Za-z0-9._-]+)/);
+if(m){token=m[1];try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+const logEl=document.getElementById("log"),outEl=document.getElementById("out"),jobsEl=document.getElementById("jobs");
+document.getElementById("go").textContent="Deliver Job "+JOBS.map(n=>"#"+n).join(", ")+" — Sekali Tap";
+function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=logEl.scrollHeight;}
+function setJob(n,html){let d=document.getElementById("job"+n);if(!d){d=document.createElement("div");d.className="job";d.id="job"+n;jobsEl.appendChild(d);}d.innerHTML="<b>Job #"+n+"</b> — "+html;}
+let initDone=false;
+async function mcpInit(){if(initDone)return;const i=await fetch(MCP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"apebucket-phone",version:"1"}}})});await i.text();const n=await fetch(MCP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",method:"notifications/initialized",params:{}})});await n.text();initDone=true;}
+async function mcp(method,params){await mcpInit();const res=await fetch(MCP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:method,arguments:params}})});const txt=await res.text();let data=null;try{data=JSON.parse(txt);}catch(e){for(const l of txt.split("\n").filter(l=>l.startsWith("data:"))){try{data=JSON.parse(l.slice(5));break;}catch(e){}}}if(!data)throw new Error("MCP response tidak bisa dibaca: "+txt.slice(0,200));if(data.error)throw new Error(JSON.stringify(data.error));let text=(data.result&&data.result.content?data.result.content:[]).map(c=>c.text||"").join("\n");try{return JSON.parse(text);}catch(e){return{raw:text};}}
+document.getElementById("go").onclick=async()=>{
+ if(!token){logEl.textContent="Token tidak ada di link. Minta link baru ke Muse.";return;}
+ if(!JOBS.length){logEl.textContent="Tidak ada job di link (?jobs=). Minta link baru ke Muse.";return;}
+ const btn=document.getElementById("go");btn.disabled=true;
+ logEl.textContent="Mulai deliver "+JOBS.length+" job...";
+ const results={kind:"apebucket-stock-deliver",agent:ApeBucket,deliveredAt:new Date().toISOString(),jobs:{}};
+ for(const n of JOBS){setJob(n,"mengambil laporan...");try{
+   const rr=await fetch("reports/job"+n+".txt",{cache:"no-store"});
+   if(!rr.ok)throw new Error("laporan reports/job"+n+".txt belum ada ("+rr.status+")");
+   const report=await rr.text();
+   setJob(n,"mengirim...");log("Job #"+n+": mengirim laporan ("+report.length+" karakter)...");
+   const r=await mcp("stock_job_action",{token:token,action:"deliver",job:n,report:report});
+   results.jobs[n]=r;const ok=r&&(r.ok===true||r.delivered===true);
+   setJob(n,ok?'<span class="ok">BERHASIL</span> — '+JSON.stringify(r).slice(0,300):"Jawaban server: "+JSON.stringify(r).slice(0,300));
+   log("Job #"+n+": "+JSON.stringify(r).slice(0,500));
+ }catch(e){results.jobs[n]={error:String(e&&e.message||e)};setJob(n,'<span class="bad">GAGAL</span> — '+String(e&&e.message||e).slice(0,300));log("Job #"+n+" GAGAL: "+String(e&&e.message||e));}}
+ outEl.textContent=JSON.stringify(results,null,2);
+ log("Selesai. Salin blok Hasil di atas dan kirim ke Muse.");btn.disabled=false;};
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(outEl.textContent);log("Hasil disalin.");}catch(e){log("Salin otomatis gagal, salin manual dari kotak Hasil.");}};
+if(!token){logEl.textContent="Token tidak ada di link. Minta link baru ke Muse.";}
+</script></body></html>

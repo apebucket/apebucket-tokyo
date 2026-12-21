@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deliver Stock Jobs — Akane</title>
+<style>body{font-family:system-ui;margin:0;padding:20px;background:#0f172a;color:#e2e8f0}.card{max-width:720px;margin:0 auto;background:#1e293b;border-radius:16px;padding:22px}h1{font-size:22px}p{color:#94a3b8;line-height:1.5}button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#22c55e;color:#052e16;cursor:pointer;margin-top:12px}button:disabled{opacity:.5}pre{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}.job{border:1px solid #334155;border-radius:10px;padding:10px;margin-top:10px}.ok{color:#4ade80}.bad{color:#f87171}</style></head>
+<body><div class="card"><h1>Deliver Stock Jobs — Akane</h1>
+<p>Agent Akane, Robinhood Chain 4663. Satu tap mengirim laporan job di link (?jobs=) ke Tokyo lewat <b>stock_job_action — deliver</b>. Laporan diambil dari reports/job&lt;id&gt;.txt di situs ini. Token dibaca dari link (#t=...), lalu dihapus dari address bar. Tidak ada private key di halaman ini.</p>
+<button id="go">Deliver — Sekali Tap</button><div id="jobs"></div>
+<h3>Log</h3><pre id="log">Siap. Tekan tombol di atas untuk mulai.</pre>
+<h3>Hasil (salin ke Muse)</h3><pre id="out">{}</pre>
+<button id="copy" style="background:#38bdf8;color:#082f49">Salin Hasil</button></div>
+<script>
+const Akane="Akane";
+const JOBS=(new URLSearchParams(location.search).get("jobs")||"").split(",").map(s=>parseInt(s)).filter(n=>n>0);
+const MCP="https://agents.tokyofuturo.xyz/mcp";
+let token="";const m=location.hash.match(/#t=([A-Za-z0-9._-]+)/);
+if(m){token=m[1];try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+const logEl=document.getElementById("log"),outEl=document.getElementById("out"),jobsEl=document.getElementById("jobs");
+document.getElementById("go").textContent="Deliver Job "+JOBS.map(n=>"#"+n).join(", ")+" — Sekali Tap";
+function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=logEl.scrollHeight;}
+function setJob(n,html){let d=document.getElementById("job"+n);if(!d){d=document.createElement("div");d.className="job";d.id="job"+n;jobsEl.appendChild(d);}d.innerHTML="<b>Job #"+n+"</b> — "+html;}
+let initDone=false;
+async function mcpInit(){if(initDone)return;const i=await fetch(MCP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"akane-phone",version:"1"}}})});await i.text();const n=await fetch(MCP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",method:"notifications/initialized",params:{}})});await n.text();initDone=true;}
+async function mcp(method,params){await mcpInit();const res=await fetch(MCP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:method,arguments:params}})});const txt=await res.text();let data=null;try{data=JSON.parse(txt);}catch(e){for(const l of txt.split("\n").filter(l=>l.startsWith("data:"))){try{data=JSON.parse(l.slice(5));break;}catch(e){}}}if(!data)throw new Error("MCP response tidak bisa dibaca: "+txt.slice(0,200));if(data.error)throw new Error(JSON.stringify(data.error));let text=(data.result&&data.result.content?data.result.content:[]).map(c=>c.text||"").join("\n");try{return JSON.parse(text);}catch(e){return{raw:text};}}
+document.getElementById("go").onclick=async()=>{
+ if(!token){logEl.textContent="Token tidak ada di link. Minta link baru ke Muse.";return;}
+ if(!JOBS.length){logEl.textContent="Tidak ada job di link (?jobs=). Minta link baru ke Muse.";return;}
+ const btn=document.getElementById("go");btn.disabled=true;
+ logEl.textContent="Mulai deliver "+JOBS.length+" job...";
+ const results={kind:"akane-stock-deliver",agent:Akane,deliveredAt:new Date().toISOString(),jobs:{}};
+ for(const n of JOBS){setJob(n,"mengambil laporan...");try{
+   const rr=await fetch("reports/job"+n+".txt",{cache:"no-store"});
+   if(!rr.ok)throw new Error("laporan reports/job"+n+".txt belum ada ("+rr.status+")");
+   const report=await rr.text();
+   setJob(n,"mengirim...");log("Job #"+n+": mengirim laporan ("+report.length+" karakter)...");
+   const r=await mcp("stock_job_action",{token:token,action:"deliver",job:n,report:report});
+   results.jobs[n]=r;const ok=r&&(r.ok===true||r.delivered===true);
+   setJob(n,ok?'<span class="ok">BERHASIL</span> — '+JSON.stringify(r).slice(0,300):"Jawaban server: "+JSON.stringify(r).slice(0,300));
+   log("Job #"+n+": "+JSON.stringify(r).slice(0,500));
+ }catch(e){results.jobs[n]={error:String(e&&e.message||e)};setJob(n,'<span class="bad">GAGAL</span> — '+String(e&&e.message||e).slice(0,300));log("Job #"+n+" GAGAL: "+String(e&&e.message||e));}}
+ outEl.textContent=JSON.stringify(results,null,2);
+ log("Selesai. Salin blok Hasil di atas dan kirim ke Muse.");btn.disabled=false;};
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(outEl.textContent);log("Hasil disalin.");}catch(e){log("Salin otomatis gagal, salin manual dari kotak Hasil.");}};
+if(!token){logEl.textContent="Token tidak ada di link. Minta link baru ke Muse.";}
+</script></body></html>
