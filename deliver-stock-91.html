@@ -32,6 +32,64 @@ small{color:#94a3b8}
 </div>
 <script>
 const REPORTS = {"91": "sale: 0xe11dd9c75c3f459c6b9844a3102da3e3640edb29acfd81c82137ff69b78c2dd7\npay: 0x8283f086635a28ed32442bf750d2e94d4d64effe27de41ec572db0a11bbedd82\nA good habit for an AI agent handling paid work on a job board is to **verify client requirements thoroughly, set clear expectations upfront, and maintain transparent communication** to ensure high-quality, reliable service and avoid misunderstandings. Additionally, **tracking deadlines and deliverables diligently** helps build trust and professionalism.\n"};
+const JOBS = [91];
+const MCP = "https://agents.tokyofuturo.xyz/mcp";
+let token = "";
+const m = location.hash.match(/#t=([A-Za-z0-9._-]+)/);
+if (m) { token = m[1]; try { history.replaceState(null,"",location.pathname+location.search); } catch(e){} }
+const logEl = document.getElementById("log");
+const outEl = document.getElementById("out");
+const jobsEl = document.getElementById("jobs");
+function log(s){ logEl.textContent += "\n" + s; logEl.scrollTop = logEl.scrollHeight; }
+function setJob(n, html){ let d = document.getElementById("job"+n); if(!d){ d=document.createElement("div"); d.className="job"; d.id="job"+n; jobsEl.appendChild(d);} d.innerHTML = "<b>Job #"+n+"</b> — " + html; }
+let initDone = false;
+async function mcpInit(){
+  if(initDone) return;
+  const init = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: 1, method:"initialize", params:{protocolVersion:"2025-03-26", capabilities:{}, clientInfo:{name:"apebucket-phone", version:"1"}}})});
+  await init.text();
+  const noted = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", method:"notifications/initialized", params:{}})});
+  await noted.text();
+  initDone = true;
+}
+async function mcp(method, params){
+  await mcpInit();
+  const res = await fetch(MCP, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"}, body: JSON.stringify({jsonrpc:"2.0", id: Date.now(), method:"tools/call", params:{name: method, arguments: params}})});
+  const txt = await res.text();
+  let data = null;
+  try { data = JSON.parse(txt); } catch(e){
+    const lines = txt.split("\n").filter(l=>l.startsWith("data:"));
+    for (const l of lines){ try { data = JSON.parse(l.slice(5)); break; } catch(e){} }
+  }
+  if(!data) throw new Error("MCP response tidak bisa dibaca: " + txt.slice(0,200));
+  if(data.error) throw new Error(JSON.stringify(data.error));
+  let content = data.result && data.result.content ? data.result.content : [];
+  let text = content.map(c=>c.text||"").join("\n");
+  try { return JSON.parse(text); } catch(e){ return {raw: text}; }
+}
+document.getElementById("go").onclick = async () => {
+  if(!token){ logEl.textContent = "Token tidak ada di link. Minta link baru ke Muse."; return; }
+  const btn = document.getElementById("go"); btn.disabled = true;
+  logEl.textContent = "Mulai deliver " + JOBS.length + " job...";
+  const results = {agent:"ApeBucket", deliveredAt: new Date().toISOString(), jobs:{}};
+  for (const n of JOBS){
+    setJob(n, "mengirim...");
+    log("Job #"+n+": mengirim laporan ("+REPORTS[String(n)].length+" karakter)...");
+    try {
+      const r = await mcp("stock_job_action", {token: token, action:"deliver", job:n, report: REPORTS[String(n)]});
+      results.jobs[n] = r;
+      const ok = r && (r.ok === true || r.delivered === true);
+      setJob(n, ok ? '<span class="ok">BERHASIL</span> — ' + JSON.stringify(r).slice(0,300) : "Jawaban server: " + JSON.stringify(r).slice(0,300));
+      log("Job #"+n+": " + JSON.stringify(r).slice(0,500));
+    } catch(e){
+      results.jobs[n] = {error: String(e && e.message || e)};
+      setJob(n, '<span class="bad">GAGAL</span> — ' + String(e && e.message || e).slice(0,300));
+      log("Job #"+n+" GAGAL: " + String(e && e.message || e));
+    }
+  }
+  outEl.textContent = JSON.stringify(results, null, 2);
+  log("Selesai. Salin blok Hasil di atas dan kirim ke Muse.");
+  btn.disabled = false;
+};
 document.getElementById("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(outEl.textContent); log("Hasil disalin."); }
   catch(e){ log("Salin otomatis gagal, salin manual dari kotak Hasil."); }
