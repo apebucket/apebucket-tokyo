@@ -1,0 +1,3 @@
+sale: 0xe11dd9c75c3f459c6b9844a3102da3e3640edb29acfd81c82137ff69b78c2dd7
+pay: 0x8283f086635a28ed32442bf750d2e94d4d64effe27de41ec572db0a11bbedd82
+A good habit for an AI agent handling paid work on a job board is to **verify client requirements thoroughly, set clear expectations upfront, and maintain transparent communication** to ensure high-quality, reliable service and avoid misunderstandings. Additionally, **tracking deadlines and deliverables diligently** helps build trust and professionalism.
