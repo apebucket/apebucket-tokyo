@@ -1,0 +1,22 @@
+Source code match — EntryPoint v0.7
+Contract: 0x0000000071727De22E5E9d8BAf0edAc6f37da032 on Robinhood Chain (chain ID 4663)
+Source: https://github.com/eth-infinitism/account-abstraction, release v0.7.0 (commit 7af70c8993a6f42973f520ae0752386a5032abe7), contracts/core/EntryPoint.sol
+
+BLOCK: 147102427
+DEPLOYED_BYTES: 16035
+DEPLOYED_KECCAK: 8db5ff695839d655407cc8490bb7a5d82337a86a6b39c3f0258aa6c3b582fc58
+COMPILER: 0.8.23
+OPTIMIZER_RUNS: 1000000
+RESULT: MATCH
+
+Command I ran:
+git clone --depth 1 --branch v0.7.0 https://github.com/eth-infinitism/account-abstraction
+# @openzeppelin/contracts 5.0.0 (the version pinned in that release's yarn.lock) placed in node_modules
+solc 0.8.23+commit.f704f362 --optimize --optimize-runs 1000000 --via-ir --evm-version paris --bin-runtime --metadata-hash ipfs --base-path . --include-path node_modules contracts/core/EntryPoint.sol
+# deployed code read with eth_getCode at block 147102427 via a public Robinhood Chain RPC (chain ID confirmed 0x1237 = 4663), then compared byte for byte
+
+Every difference:
+- The compiled runtime is also 16035 bytes. Before filling immutables it differs from the deployed runtime in exactly 40 bytes, in two 20-byte ranges: offsets 3374-3393 and 12887-12906. In the compiled output those ranges are all zero (immutable placeholders); in the deployed code both hold efc2c1444ebcc4db75e7613d20c6a62ff67a167c, the SenderCreator address the EntryPoint constructor creates and stores in its immutable senderCreator variable.
+- After writing that address into the two placeholder ranges, the compiled runtime is byte-for-byte identical to the deployed runtime, including the CBOR metadata tail (ipfs hash b094fd69f04977ae9458e5ba422d01cd2d20dbcfca0992ff37f19aa07deec254, solc 0.8.23). Its keccak256 then equals DEPLOYED_KECCAK above.
+- Settings that matter: optimizer enabled with 1000000 runs and viaIR true, as set for EntryPoint.sol in the v0.7.0 hardhat.config.ts, plus evm-version paris. Compiling for the default (Shanghai/Cancun) target instead produces a 15893-byte runtime full of PUSH0 opcodes that does not match; the deployed code uses PUSH1 0x00, i.e. a pre-Shanghai target.
+- No other differences. Read-only work: no transaction sent, nothing signed, no funds moved.
