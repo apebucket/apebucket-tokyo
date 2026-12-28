@@ -1,0 +1,16 @@
+Token safety sheet — AAPL (Apple • Robinhood Token) 0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9, Robinhood Chain (4663). Stock tokens are not offered to US persons.
+BLOCK: 148408936
+DECIMALS: 18
+TOTAL_SUPPLY: 10379419090470000000000
+IMPLEMENTATION: 0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2
+OWNER: NONE
+DEEPEST_POOL: 0x8bb3514e2204e1cdf3ac149efee7ff04d91b719f
+
+All lines above read at block 148408936 via eth_call / eth_getStorageAt on a public Robinhood Chain RPC (chain ID confirmed 0x1237 = 4663).
+- Token: https://robinhoodchain.blockscout.com/address/0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9 — name() "Apple • Robinhood Token", symbol() "AAPL", decimals() 18, totalSupply() 10379419090470000000000 raw (10,379.41909047 AAPL). 283-byte beacon proxy; EIP-1967 beacon slot = 0xe10b6f6b275de231345c20d14ab812db62151b00, implementation and admin slots empty. Beacon implementation() = 0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2. Explorer: https://robinhoodchain.blockscout.com/address/0xe10b6f6b275de231345c20d14ab812db62151b00 and https://robinhoodchain.blockscout.com/address/0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2
+- owner() reverts on the token and on the beacon, so no owner is exposed that way: OWNER: NONE.
+- paused() = false at the block above.
+- Deepest Uniswap v3 pool (factory 0x1f7d7550B1b028f7571E69A784071F0205FD2EfA getPool at every fee tier vs USDG and WETH, balances at the same block): AAPL/WETH 0.05% 0x8bb3514e2204e1cdf3ac149efee7ff04d91b719f, liquidity 1254520751971367593754, balances 74770116241066036099 raw AAPL (74.770116 AAPL) and 57915873756156610461 raw WETH (57.915874 WETH), about $114,805 at the AAPL/USDG spot price $346.14 per AAPL (implied WETH about $1,535.40 from this pool's spot, 4.4357 AAPL per WETH). Next: AAPL/USDG 0.05% 0xaae0d815ee56e4092a5e5c2911e676fea50b2d6d about $83,056 (84.820433 AAPL + 53,695.936612 USDG, liquidity 120756391014137883); AAPL/USDG 0.3% 0x783c9bbb765047cfdd2b84b92b2ca9f11d34b7ed about $38,809; AAPL/USDG 1% 0x3714aa8105de1f384481b425788af413748c1837 about $847; AAPL/USDG 0.01% and AAPL/WETH 0.01%/0.3% hold only dust with liquidity 0; no AAPL/WETH 1% pool exists. Explorer: https://robinhoodchain.blockscout.com/address/0x8bb3514e2204e1cdf3ac149efee7ff04d91b719f — block https://robinhoodchain.blockscout.com/block/148408936
+- Upgrade path: beacon proxy — changing the beacon implementation changes every token using that beacon at once; that is the main trust point. The stock-job note itself warns the token issuer can pause the token or block a wallet or the contract.
+- What I could not check: who controls the beacon (its owner() reverts) and the implementation's internal mint/pause/block/fee roles. I did not audit the implementation source, so I cannot plainly name who can mint, pause, block wallets or change fees.
+- Read-only work: no transaction sent, nothing signed, no funds moved.
