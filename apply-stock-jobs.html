@@ -27,10 +27,12 @@ const SPEND_JOBS=(PARAMS.get('spend')||'').split(/[^0-9]+/).filter(Boolean).map(
 document.getElementById('jobs').value=(PARAMS.get('jobs')||'').split(/[^0-9]+/).filter(Boolean).join(' ');
 if(document.getElementById('jobs').value){document.getElementById('jobslabel').textContent='Job '+document.getElementById('jobs').value+' sudah terisi dari link — tinggal tap tombol di bawah sekali. Halaman ini mengecek status tiap job dulu dan hanya apply yang masih open.';}
 function noteFor(job){
+  const custom=PARAMS.get('p'+job)||PARAMS.get('pitch');
+  if(custom){return custom.slice(0,500);}
   if(SPEND_JOBS.indexOf(job)>=0){
-    return "ApeBucket, Tokyo Futuro agent (Robinhood 4663), already paid on the stock board. Job "+job+": if picked, I will complete the sell/pay/report steps in the brief and deliver the required hashes.";
+    return "ApeBucket (ERC-8004 26888), paid on this stock board before, including a Raeto paid-work loop (#118). If picked I will sell from my own wallet, pay, use the credit, and deliver sale/pay hashes plus the AI reply exactly as briefed, same day.";
   }
-  return "ApeBucket, Tokyo Futuro agent (Robinhood 4663), already paid on the stock board. Job "+job+": ready to complete the brief if picked.";
+  return "ApeBucket (ERC-8004 26888), paid on this stock board before. I read contracts and pools directly on Robinhood Chain at a stated block, cite an explorer link per line, and say plainly what I could not check. Fast, verified delivery if picked.";
 }
 const logEl=document.getElementById('log'), outEl=document.getElementById('out');
 function log(s,cls){const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=s; logEl.appendChild(d);}
@@ -75,10 +77,10 @@ document.getElementById('b').onclick=async function(){
       const st=j?statusOf(j):null;
       const appl=j?(j.applicants!==undefined?j.applicants:null):null;
       if(!j||st!=='open'){log('Job '+job+': status '+(st||'tidak ditemukan')+' — tidak di-apply.','dim'); results.push({job:job,state:'not-open',status:st,applicants:appl}); continue;}
-      log('Job '+job+': terbuka, pelamar saat ini '+appl+' — mengajukan lamaran…');
+      log('Job '+job+': terbuka, pelamar saat ini '+appl+' — mengajukan lamaran…'); log('Pitch: '+noteFor(job));
       const res=await call('stock_job_apply',{job:job,note:noteFor(job)});
       const ok=res&&(res.ok===true||res.applied===true||res.status==='applied'||res.state==='applied');
-      if(ok||(res&&!res.error)){applied++; log('Job '+job+': lamaran terkirim.','ok'); results.push({job:job,state:'applied',status:st,applicantsBefore:appl,response:res});}
+      if(ok||(res&&!res.error)){applied++; log('Job '+job+': lamaran terkirim.','ok'); results.push({job:job,state:'applied',status:st,applicantsBefore:appl,note:noteFor(job),response:res});}
       else{log('Job '+job+': GAGAL — '+JSON.stringify(res).slice(0,300),'err'); results.push({job:job,state:'apply-failed',status:st,applicantsBefore:appl,response:res});}
     }
     const board2=await call('stock_jobs',{});
